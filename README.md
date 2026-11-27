@@ -19,7 +19,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-[**Live site**](https://wa.ars2k03.tech) · [**API endpoint**](https://wapi.ars2k03.tech) · [**Docs**](https://wa.ars2k03.tech/docs) · [**API reference**](apps/server/docs/API.md) · [**Getting started**](#getting-started) · [**Contributing**](CONTRIBUTING.md)
+[**Live site**](https://wa.ars2k03.tech) · [**API endpoint**](https://wapi.ars2k03.tech) · [**Docs**](https://wa.ars2k03.tech/docs) · [<img src="assets/github.svg" width="14" height="14" valign="middle" alt="GitHub" /> **GitHub**](https://github.com/ars2k03/wa) · [<img src="assets/gitlab.svg" width="14" height="14" valign="middle" alt="GitLab" /> **GitLab**](https://gitlab.com/ars2k03/wa) · [**API reference**](apps/server/docs/API.md) · [**Getting started**](#getting-started) · [**Contributing**](CONTRIBUTING.md)
 
 </div>
 
@@ -96,12 +96,21 @@ whatsapp/
 │   │   ├── src/          # One module per feature
 │   │   └── test/         # Vitest tests
 │   └── web/              # Next.js website and dashboard
-├── assets/               # README screenshots
+├── assets/               # README screenshots & GitHub/GitLab SVG logos
 ├── marketing/            # Promo material
 ├── package.json          # Root scripts
 ├── pnpm-workspace.yaml   # Workspace and allowed install scripts
 └── turbo.json            # Task pipeline
 ```
+
+## Repositories & Remotes
+
+This project is hosted on both **GitHub** and **GitLab**.
+
+| Platform | Remote | Repository | Clone URL |
+|---|---|---|---|
+| <img src="assets/github.svg" width="16" height="16" valign="middle" alt="GitHub" /> **GitHub** | `origin` | [ars2k03/wa](https://github.com/ars2k03/wa) | `https://github.com/ars2k03/wa.git` |
+| <img src="assets/gitlab.svg" width="16" height="16" valign="middle" alt="GitLab" /> **GitLab** | `gitlab` | [ars2k03/wa](https://gitlab.com/ars2k03/wa) | `git@gitlab.com:ars2k03/wa.git` |
 
 ## Getting Started
 
@@ -115,10 +124,29 @@ whatsapp/
 
 ### Setup
 
-1. Clone the repository and install dependencies:
+1. Clone the repository from **GitHub** or **GitLab**, then install dependencies:
+
+   **From GitHub:**
    ```bash
-   git clone https://github.com/ars2k03/whatsapp.git
-   cd whatsapp
+   git clone https://github.com/ars2k03/wa.git
+   cd wa
+   ```
+
+   **From GitLab:**
+   ```bash
+   git clone git@gitlab.com:ars2k03/wa.git
+   cd wa
+   ```
+
+   **Sync both remotes (optional for maintainers):**
+   ```bash
+   git remote add gitlab git@gitlab.com:ars2k03/wa.git
+   git remote -v
+   git push origin main && git push gitlab main
+   ```
+
+   **Install dependencies:**
+   ```bash
    pnpm install
    ```
 2. Create the env files from their examples:
@@ -203,7 +231,7 @@ For help, see [SUPPORT.md](SUPPORT.md). To report a security issue or a leaked s
 
 ## Author
 
-Built by [A R S Arafat](https://github.com/ars2k03).
+Built by **A R S Arafat** — [<img src="assets/github.svg" width="14" height="14" valign="middle" alt="GitHub" /> GitHub](https://github.com/ars2k03) · [<img src="assets/gitlab.svg" width="14" height="14" valign="middle" alt="GitLab" /> GitLab](https://gitlab.com/ars2k03).
 
 ## License
 
