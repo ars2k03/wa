@@ -334,14 +334,33 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
     );
 
     let version: [number, number, number];
+    let isLatest = false;
     try {
-      ({ version } = await fetchLatestWaWebVersion());
-    } catch (err) {
-      this.logger.warn(
-        `[Session: ${session.sessionId}] Failed to fetch live WA Web version, falling back to Baileys default: ${(err as Error)?.message ?? err}`,
-      );
-      ({ version } = await fetchLatestBaileysVersion());
+      const waResult = await fetchLatestWaWebVersion();
+      version = waResult.version;
+      isLatest = waResult.isLatest;
+    } catch {
+      isLatest = false;
+      version = [0, 0, 0];
     }
+
+    if (!isLatest) {
+      try {
+        const baileysResult = await fetchLatestBaileysVersion();
+        if (baileysResult.isLatest || version[0] === 0) {
+          version = baileysResult.version;
+          isLatest = baileysResult.isLatest;
+        }
+      } catch (err) {
+        this.logger.warn(
+          `[Session: ${session.sessionId}] Failed to fetch Baileys version: ${(err as Error)?.message ?? err}`,
+        );
+      }
+    }
+
+    this.logger.log(
+      `[Session: ${session.sessionId}] Connecting with WA Web version: ${version.join('.')} (isLatest: ${isLatest})`,
+    );
 
     // Another connect started (or the session was deleted) while we were awaiting
     if (
@@ -353,7 +372,7 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
     }
 
     const socket = makeWASocket({
-      version,
+      ...(version[0] > 0 ? { version } : {}),
       auth: state,
       browser: Browsers.ubuntu('Chrome'),
       logger: pino({ level: 'silent' }),
@@ -507,12 +526,13 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
             await this.redis?.del(redisSessionKey);
           }
           if (session.consecutive405Count >= MAX_405_RETRIES) {
+            const attempts = session.consecutive405Count;
             this.resetToDisconnected(
               session,
               'WhatsApp rejected the connection (405). Please wait a moment and click to generate a new QR code.',
             );
             this.logger.error(
-              `[Session: ${session.sessionId}] WhatsApp disconnected with 405 ${session.consecutive405Count} times${errorDetail}. Stopping reconnect loop.`,
+              `[Session: ${session.sessionId}] WhatsApp disconnected with 405 ${attempts} times${errorDetail}. Stopping reconnect loop.`,
             );
             await this.syncSessionToDatabase(session);
           } else {
