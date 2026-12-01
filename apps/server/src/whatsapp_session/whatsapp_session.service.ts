@@ -28,6 +28,7 @@ export interface WhatsAppSession {
   qrRefreshing: boolean; // Old QR expired, a fresh one is being generated
   qrExpired: boolean; // QR socket timed out unscanned; user must click to request a new one
   lastError: string | null;
+  consecutive405Count?: number;
 }
 
 export interface SessionInfo {
@@ -44,6 +45,7 @@ export interface SessionInfo {
 
 const REDIS_SESSIONS_SET = 'whatsapp:active_sessions';
 const RECONNECT_DELAY_MS = 3000;
+const MAX_405_RETRIES = 3;
 
 @Injectable()
 export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
@@ -243,6 +245,7 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
     session.qrRefreshing = false;
     session.qrExpired = false;
     session.lastError = null;
+    session.consecutive405Count = 0;
     this.sessions.set(sessionId, session);
 
     // Sync initialization to PostgreSQL
@@ -315,8 +318,10 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
 
     const {
       default: makeWASocket,
+      Browsers,
       DisconnectReason,
       fetchLatestBaileysVersion,
+      fetchLatestWaWebVersion,
     } = await import('baileys');
 
     const redisSessionKey = session.sessionId.startsWith('user:')
@@ -328,7 +333,15 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
       redisSessionKey,
     );
 
-    const { version } = await fetchLatestBaileysVersion();
+    let version: [number, number, number];
+    try {
+      ({ version } = await fetchLatestWaWebVersion());
+    } catch (err) {
+      this.logger.warn(
+        `[Session: ${session.sessionId}] Failed to fetch live WA Web version, falling back to Baileys default: ${(err as Error)?.message ?? err}`,
+      );
+      ({ version } = await fetchLatestBaileysVersion());
+    }
 
     // Another connect started (or the session was deleted) while we were awaiting
     if (
@@ -342,6 +355,7 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
     const socket = makeWASocket({
       version,
       auth: state,
+      browser: Browsers.ubuntu('Chrome'),
       logger: pino({ level: 'silent' }),
       markOnlineOnConnect: false,
       syncFullHistory: false,
@@ -384,6 +398,7 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
         session.qrRefreshing = false;
         session.qrExpired = false;
         session.lastError = null;
+        session.consecutive405Count = 0;
         if (!isRefresh) {
           this.logger.log(`[Session: ${session.sessionId}] WhatsApp QR code generated for frontend.`);
         }
@@ -407,6 +422,7 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
         session.qrRefreshing = false;
         session.qrExpired = false;
         session.lastError = null;
+        session.consecutive405Count = 0;
         session.phoneNumber = socket.user?.id
           ? socket.user.id.split(':')[0]
           : null;
@@ -423,11 +439,11 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
       if (connection === 'close') {
         session.socket = null;
 
-        const statusCode = (
-          lastDisconnect?.error as {
-            output?: { statusCode?: number };
-          }
-        )?.output?.statusCode;
+        const lastError = lastDisconnect?.error as
+          | { message?: string; output?: { statusCode?: number } }
+          | undefined;
+        const statusCode = lastError?.output?.statusCode;
+        const errorDetail = lastError?.message ? ` (${lastError.message})` : '';
 
         if (
           statusCode === DisconnectReason.loggedOut ||
@@ -484,9 +500,30 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
           this.logger.log(
             `[Session: ${session.sessionId}] QR expired, waiting for user to request a new one.`,
           );
+        } else if (statusCode === 405) {
+          session.consecutive405Count = (session.consecutive405Count ?? 0) + 1;
+          if (!session.phoneNumber && !session.linking) {
+            // Clear potentially stale/corrupted handshake keys before retrying
+            await this.redis?.del(redisSessionKey);
+          }
+          if (session.consecutive405Count >= MAX_405_RETRIES) {
+            this.resetToDisconnected(
+              session,
+              'WhatsApp rejected the connection (405). Please wait a moment and click to generate a new QR code.',
+            );
+            this.logger.error(
+              `[Session: ${session.sessionId}] WhatsApp disconnected with 405 ${session.consecutive405Count} times${errorDetail}. Stopping reconnect loop.`,
+            );
+            await this.syncSessionToDatabase(session);
+          } else {
+            this.logger.warn(
+              `[Session: ${session.sessionId}] WhatsApp disconnected (statusCode: 405${errorDetail}), retrying (${session.consecutive405Count}/${MAX_405_RETRIES})...`,
+            );
+            this.scheduleReconnect(session, RECONNECT_DELAY_MS);
+          }
         } else {
           this.logger.warn(
-            `[Session: ${session.sessionId}] WhatsApp disconnected (statusCode: ${statusCode ?? 'unknown'}), reconnecting...`,
+            `[Session: ${session.sessionId}] WhatsApp disconnected (statusCode: ${statusCode ?? 'unknown'}${errorDetail}), reconnecting...`,
           );
           this.scheduleReconnect(session, RECONNECT_DELAY_MS);
         }
@@ -505,6 +542,7 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
     session.linking = false;
     session.qrRefreshing = false;
     session.lastError = error;
+    session.consecutive405Count = 0;
   }
 
   async getSessionStatus(
