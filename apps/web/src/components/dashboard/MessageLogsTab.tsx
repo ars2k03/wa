@@ -118,7 +118,7 @@ export function MessageLogsTab() {
               </h4>
               <p className="font-serif text-sm text-[#524d43] mt-1 max-w-md mx-auto">
                 {logs.length === 0
-                  ? 'Messages sent from the Playground or external API requests will automatically appear here.'
+                  ? 'Messages from the last 30 days appear here. Older logs are removed automatically.'
                   : 'Try searching with a different phone number or clear the search filter.'}
               </p>
             </div>

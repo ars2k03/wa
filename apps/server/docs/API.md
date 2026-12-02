@@ -519,7 +519,7 @@ Sends an OTP message to the target WhatsApp number, formatted with your [OTP mes
 ---
 
 #### `GET /message-logs`
-Fetches the last 100 message audit logs associated with the authenticated user's API keys and WhatsApp sessions.
+Fetches message audit logs from the last 30 days associated with the authenticated user's API keys and WhatsApp sessions. Logs older than 30 days are deleted from the database.
 
 * **Auth:** `Bearer <token>`
 * **Headers:**

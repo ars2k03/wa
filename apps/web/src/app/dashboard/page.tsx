@@ -75,7 +75,7 @@ function DashboardContent() {
       case 'logs':
         return {
           title: 'Message Logs',
-          desc: 'View real-time delivery status and history of sent WhatsApp messages',
+          desc: 'View delivery status for the last 30 days of sent WhatsApp messages',
         };
       default:
         return {
