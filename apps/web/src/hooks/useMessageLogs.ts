@@ -23,12 +23,12 @@ export function useMessageLogs(sessionId?: string, autoRefresh: boolean = true) 
 
   useEffect(() => {
     setLoading(true);
-    fetchLogs().finally(() => setLoading(false));
+    void fetchLogs().finally(() => setLoading(false));
 
     if (!autoRefresh) return;
 
     const interval = setInterval(() => {
-      fetchLogs();
+      void fetchLogs();
     }, 4000);
 
     return () => clearInterval(interval);

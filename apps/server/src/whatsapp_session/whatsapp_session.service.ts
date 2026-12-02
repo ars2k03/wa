@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import QRCode from 'qrcode';
 import pino from 'pino';
@@ -303,7 +303,7 @@ export class WhatsappSessionService implements OnModuleInit, OnModuleDestroy {
     session.socket = null;
     if (previous) {
       try {
-        previous.end(new Error('Replaced by a new connection'));
+        void previous.end(new Error('Replaced by a new connection'));
       } catch {
         /* ignore */
       }

@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "react", "unicorn", "oxc", "typescript", "nextjs"],
+  "ignorePatterns": ["node_modules/**", ".next/**", "dist/**", "build/**", "out/**", "next-env.d.ts"],
+  "env": {
+    "browser": true
+  },
+  "rules": {
+    "react/set-state-in-effect": "off"
+  },
+  "settings": {
+    "react": {
+      "version": "19.3.1",
+      "linkComponents": ["Link"]
+    },
+    "next": {
+      "rootDir": "."
+    }
+  }
+}

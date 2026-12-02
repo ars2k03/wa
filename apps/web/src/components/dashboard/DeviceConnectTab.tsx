@@ -15,7 +15,6 @@ export function DeviceConnectTab({ userId }: DeviceConnectTabProps) {
   const [showDisconnectModal, setShowDisconnectModal] = useState<boolean>(false);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [refreshSuccess, setRefreshSuccess] = useState<boolean>(false);
-  const [justLinked, setJustLinked] = useState<boolean>(false);
   const autoInitedRef = useRef<boolean>(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const prevStatusRef = useRef<string | null>(null);
@@ -46,7 +45,7 @@ export function DeviceConnectTab({ userId }: DeviceConnectTabProps) {
       !loading
     ) {
       autoInitedRef.current = true;
-      initSession(userId);
+      void initSession(userId);
     }
   }, [hasFetchedInitialStatus, status, loading, userId, initSession]);
 
@@ -56,16 +55,13 @@ export function DeviceConnectTab({ userId }: DeviceConnectTabProps) {
     prevStatusRef.current = status;
     if (status !== 'connected' || prev === null || prev === 'connected') return;
 
-    setJustLinked(true);
     requestAnimationFrame(() => {
       rootRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    const timer = setTimeout(() => setJustLinked(false), 6000);
-    return () => clearTimeout(timer);
   }, [status]);
 
   const handleInit = () => {
-    initSession(userId);
+    void initSession(userId);
   };
 
   const handleOpenDisconnectModal = () => {

@@ -295,7 +295,7 @@ export function CodePanel({
   const codeHeight = `min(${fullHeight}, 440px)`;
 
   const handleCopy = () => {
-    copyToClipboard(current.code);
+    void copyToClipboard(current.code);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };

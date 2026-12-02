@@ -33,7 +33,7 @@ export function MessageTesterTab({ userId, initialKey }: MessageTesterTabProps) 
   const [otpCode, setOtpCode] = useState<string>('482910');
 
   const [transmitting, setTransmitting] = useState<boolean>(false);
-  const [responseOutput, setResponseOutput] = useState<any | null>(null);
+  const [responseOutput, setResponseOutput] = useState<object | null>(null);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [errorDetails, setErrorDetails] = useState<ErrorDetails | null>(null);
   const [copiedJson, setCopiedJson] = useState<boolean>(false);

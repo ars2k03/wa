@@ -50,9 +50,9 @@ export async function useRedisAuthState(
               BufferJSON.reviver,
             ) as SignalDataTypeMap[T];
             if (type === 'app-state-sync-key' && value) {
-              value = proto.Message.AppStateSyncKeyData.fromObject(
+              value = proto.Message.AppStateSyncKeyData.create(
                 value as Parameters<
-                  typeof proto.Message.AppStateSyncKeyData.fromObject
+                  typeof proto.Message.AppStateSyncKeyData.create
                 >[0],
               ) as unknown as SignalDataTypeMap[T];
             }

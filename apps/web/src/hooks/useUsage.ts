@@ -39,8 +39,10 @@ export function useUsage() {
           if (!cancelled) setLoading(false);
         });
 
-    run();
-    const interval = setInterval(run, REFRESH_MS);
+    void run();
+    const interval = setInterval(() => {
+      void run();
+    }, REFRESH_MS);
     return () => {
       cancelled = true;
       clearInterval(interval);

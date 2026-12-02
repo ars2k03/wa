@@ -64,7 +64,7 @@ export function useApiKeys(userId?: string | null) {
 
   useEffect(() => {
     if (userId) {
-      fetchKeys();
+      void fetchKeys();
     }
   }, [userId, fetchKeys]);
 

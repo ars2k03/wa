@@ -5,3 +5,5 @@ allowBuilds:
   baileys: false
   prisma: true
   protobufjs: false
+minimumReleaseAgeExclude:
+  - baileys@7.0.0
